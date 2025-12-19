@@ -1,0 +1,1804 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGE 2025 EOS Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5f3f 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .dashboard-header h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .dashboard-header p {
+            opacity: 0.95;
+            font-size: 18px;
+        }
+        
+        .filters-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .filters {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+        
+        .filter-group {
+            flex: 0 1 200px;
+            min-width: 180px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .filter-label-with-hint {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 8px;
+        }
+
+        .filter-label-main {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .filter-label-hint {
+            font-weight: 400;
+            color: #7f8c8d;
+            font-size: 11px;
+            font-style: italic;
+        }
+        
+        .filter-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group select:focus {
+            outline: none;
+            border-color: #1a4d2e;
+        }
+
+        .date-range-group {
+            flex: 1 1 auto;
+            min-width: 200px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .date-range-label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .date-range-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .date-btn {
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .date-btn:hover {
+            border-color: #1a4d2e;
+            background: #f8f9fa;
+        }
+
+        .date-btn.active {
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5f3f 100%);
+            color: white;
+            border-color: #1a4d2e;
+        }
+
+        .custom-date-selector {
+            display: none;
+            margin-top: 12px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e1e8ed;
+        }
+
+        .custom-date-selector.active {
+            display: block;
+        }
+
+        .custom-date-inputs {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .custom-date-field {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .custom-date-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-date-field input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .custom-date-field input:focus {
+            outline: none;
+            border-color: #1a4d2e;
+        }
+
+        .apply-custom-date {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5f3f 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            align-self: flex-end;
+        }
+
+        .apply-custom-date:hover {
+            transform: translateY(-2px);
+        }
+
+        .current-period-display {
+            background: #e8f5e9;
+            color: #1a4d2e;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .performance-overview {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .overview-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .overview-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .overview-subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+        
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .performance-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .performance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            transition: opacity 0.3s;
+        }
+        
+        .performance-card.excellent::before {
+            background: #1a4d2e;
+            opacity: 1;
+        }
+        
+        .performance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        
+        .card-metric {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .card-metric.excellent {
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5f3f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-description {
+            font-size: 14px;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+        
+        .owner-badge {
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5f3f 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 15px;
+            margin-right: 20px;
+            letter-spacing: 0.5px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .frequency-section {
+            margin-bottom: 35px;
+        }
+        
+        .frequency-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .frequency-divider {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+        
+        .frequency-divider-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #1a4d2e 0%, transparent 100%);
+        }
+        
+        .frequency-divider-text {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5f3f 100%);
+            color: white;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-right: 15px;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .kpi-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .kpi-card.primary {
+            border-left: 5px solid #1a4d2e;
+            background: linear-gradient(135deg, #f8fff9 0%, #ffffff 100%);
+        }
+        
+        .kpi-card.secondary {
+            border-left: 5px solid #95a5a6;
+        }
+        
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #1a4d2e 0%, #2d5f3f 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(26, 77, 46, 0.15);
+            border-color: #1a4d2e;
+        }
+        
+        .kpi-card:hover::before {
+            opacity: 1;
+        }
+        
+        .kpi-badges-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .kpi-type-badge {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        
+        .kpi-type-badge.primary {
+            background: #d4edda;
+            color: #1a4d2e;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .kpi-type-badge.secondary {
+            background: #e9ecef;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+        
+        .frequency-badge {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        
+        .weekly { background: #d4edda; color: #1a4d2e; }
+        .monthly { background: #e8f5e9; color: #2d5f3f; }
+        .quarterly { background: #fff3e0; color: #e65100; }
+        .annual { background: #e3f2fd; color: #1565c0; }
+        .bi-annual { background: #f3e5f5; color: #6a1b9a; }
+        
+        .kpi-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        
+        .kpi-metric {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .current-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a4d2e;
+        }
+        
+        .goal-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+        
+        .goal-separator {
+            font-size: 20px;
+            color: #bdc3c7;
+            margin: 0 5px;
+        }
+
+        .trend-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .trend-icon {
+            width: 60px;
+            height: 24px;
+        }
+
+        .trend-text {
+            font-weight: 600;
+        }
+
+        .trend-text.up {
+            color: #28a745;
+        }
+
+        .trend-text.down {
+            color: #dc3545;
+        }
+
+        .trend-text.flat {
+            color: #6c757d;
+        }
+
+        .trend-comparison {
+            font-size: 12px;
+            color: #6c757d;
+            margin-left: auto;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease, background 0.5s ease;
+            position: relative;
+        }
+        
+        /* Color coding based on progress percentage */
+        .progress-fill[data-progress="0-50"] {
+            background: linear-gradient(90deg, #dc3545 0%, #e74c3c 100%);
+        }
+        
+        .progress-fill[data-progress="50-70"] {
+            background: linear-gradient(90deg, #e74c3c 0%, #f39c12 50%, #f1c40f 100%);
+        }
+        
+        .progress-fill[data-progress="70-85"] {
+            background: linear-gradient(90deg, #f39c12 0%, #f1c40f 50%, #9bcc50 100%);
+        }
+        
+        .progress-fill[data-progress="85-95"] {
+            background: linear-gradient(90deg, #9bcc50 0%, #5cb85c 100%);
+        }
+        
+        .progress-fill[data-progress="95-100"] {
+            background: linear-gradient(90deg, #5cb85c 0%, #28a745 50%, #1a4d2e 100%);
+        }
+        
+        .kpi-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            padding: 8px 0;
+        }
+        
+        .kpi-label {
+            color: #7f8c8d;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .kpi-value {
+            font-weight: 700;
+            color: #2c3e50;
+            background: #f8f9fa;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        
+        .goal-tag {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #1a4d2e;
+            border: 1px solid #b1dfbb;
+        }
+        
+        .no-goal {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        
+        .metric-unit {
+            font-size: 14px;
+            color: #95a5a6;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .performance-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+
+            .date-range-group {
+                width: 100%;
+            }
+
+            .date-range-buttons {
+                flex-direction: column;
+            }
+
+            .date-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1>BGE 2025 EOS Dashboard</h1>
+        <p>Executive Leadership Team - Consolidated Scorecard</p>
+    </div>
+
+    <div class="filters-container">
+        <div class="filters">
+            <div class="date-range-group">
+                <div class="date-range-label">Date Range</div>
+                <div class="date-range-buttons">
+                    <button class="date-btn active" data-range="ytd">YTD</button>
+                    <button class="date-btn" data-range="q1">Q1 2025</button>
+                    <button class="date-btn" data-range="q2">Q2 2025</button>
+                    <button class="date-btn" data-range="q3">Q3 2025</button>
+                    <button class="date-btn" data-range="q4">Q4 2025</button>
+                    <button class="date-btn" data-range="custom">Custom</button>
+                </div>
+                <div class="custom-date-selector" id="customDateSelector">
+                    <div class="custom-date-inputs">
+                        <div class="custom-date-field">
+                            <label>Start Date</label>
+                            <input type="date" id="startDate" value="2025-01-01">
+                        </div>
+                        <div class="custom-date-field">
+                            <label>End Date</label>
+                            <input type="date" id="endDate" value="2025-10-26">
+                        </div>
+                        <button class="apply-custom-date" onclick="applyCustomDate()">Apply</button>
+                    </div>
+                </div>
+                <div class="current-period-display" id="currentPeriodDisplay">
+                    Viewing: Year to Date (Jan 1 - Oct 26, 2025)
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>KPI Type</label>
+                <select id="kpiTypeFilter">
+                    <option value="all">All KPIs</option>
+                    <option value="primary">Primary Only</option>
+                    <option value="secondary">Secondary Only</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>KPI Reporting Frequency</label>
+                <select id="frequencyFilter">
+                    <option value="all">All Frequencies</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="annual">Annual</option>
+                    <option value="bi-annual">Bi-Annual</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>ELT Owner</label>
+                <select id="ownerFilter">
+                    <option value="all">All Owners</option>
+                    <option value="Stan">Stan</option>
+                    <option value="Michele">Michele</option>
+                    <option value="Michael">Michael</option>
+                    <option value="Hal">Hal</option>
+                    <option value="David">David</option>
+                    <option value="Tori">Tori</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERFORMANCE OVERVIEW -->
+    <div class="performance-overview">
+        <div class="overview-header">
+            <div class="overview-title">Company Performance Overview</div>
+            <div class="overview-subtitle" id="overviewSubtitle">2025 Performance Against Strategic Goals</div>
+        </div>
+        
+        <div class="performance-grid">
+            <div class="performance-card excellent">
+                <div class="card-title">Primary KPIs on Track</div>
+                <div class="card-metric excellent" id="primaryKpisMetric">5/7</div>
+                <div class="card-description" id="primaryKpisDescription">71% of primary KPIs meeting or exceeding targets</div>
+            </div>
+            
+            <div class="performance-card excellent">
+                <div class="card-title">Revenue Performance</div>
+                <div class="card-metric excellent" id="revenueMetric">$57.5M</div>
+                <div class="card-description" id="revenueDescription">76% of $75.42M annual target (US $42.3M + Intl $15.2M)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI SECTIONS (Stan, Michele, Michael, Hal, David, Tori) -->
+    <div id="kpiSections">
+        <!-- All KPI sections will be rendered here by JavaScript -->
+    </div>
+
+    <script>
+        // Comprehensive data structure with time series data for all KPIs
+        const kpiData = {
+            // STAN's KPIs
+            'stan_us_open_orders': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'weekly',
+                type: 'primary',
+                name: '0% of US Open Orders > 7 Days',
+                goal: 100,
+                unit: '%',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 99.2, previous: 98, trend: 'up' },
+                    'q1': { value: 97.5, previous: 96, trend: 'up' },
+                    'q2': { value: 98.8, previous: 97.5, trend: 'up' },
+                    'q3': { value: 99.5, previous: 98.8, trend: 'up' },
+                    'q4': { value: 99.8, previous: 99.5, trend: 'up' }
+                }
+            },
+            'stan_difot': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'weekly',
+                type: 'secondary',
+                name: 'Delivered in Full and On Time (DIFOT)',
+                goal: 5000,
+                unit: '',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 4620, previous: 4400, trend: 'up' },
+                    'q1': { value: 4200, previous: 4000, trend: 'up' },
+                    'q2': { value: 4500, previous: 4200, trend: 'up' },
+                    'q3': { value: 4750, previous: 4500, trend: 'up' },
+                    'q4': { value: 4850, previous: 4750, trend: 'up' }
+                }
+            },
+            'stan_us_vitality': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'weekly',
+                type: 'secondary',
+                name: 'US Vitality Index',
+                goal: 4,
+                unit: '%',
+                calculation: 'YOY Sales',
+                data: {
+                    'ytd': { value: 3.2, previous: 2.8, trend: 'up' },
+                    'q1': { value: 2.5, previous: 2.2, trend: 'up' },
+                    'q2': { value: 2.9, previous: 2.5, trend: 'up' },
+                    'q3': { value: 3.4, previous: 2.9, trend: 'up' },
+                    'q4': { value: 3.7, previous: 3.4, trend: 'up' }
+                }
+            },
+            'stan_level_service': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'weekly',
+                type: 'primary',
+                name: 'Level of Service (Days of Backlog)',
+                goal: 3,
+                unit: ' Days',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 2.8, previous: 3.0, trend: 'up' },
+                    'q1': { value: 3.2, previous: 3.5, trend: 'up' },
+                    'q2': { value: 3.0, previous: 3.2, trend: 'up' },
+                    'q3': { value: 2.7, previous: 3.0, trend: 'up' },
+                    'q4': { value: 2.5, previous: 2.7, trend: 'up' }
+                }
+            },
+            'stan_zero_injuries': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'monthly',
+                type: 'primary',
+                name: 'Zero Preventable Injuries',
+                goal: 0,
+                unit: '',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 0, previous: 0, trend: 'flat' },
+                    'q1': { value: 0, previous: 0, trend: 'flat' },
+                    'q2': { value: 0, previous: 0, trend: 'flat' },
+                    'q3': { value: 0, previous: 0, trend: 'flat' },
+                    'q4': { value: 0, previous: 0, trend: 'flat' }
+                }
+            },
+            'stan_sla_adherence': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'monthly',
+                type: 'secondary',
+                name: 'SLA Adherence (Customer Support)',
+                goal: 90,
+                unit: '%',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 87, previous: 83, trend: 'up' },
+                    'q1': { value: 82, previous: 78, trend: 'up' },
+                    'q2': { value: 85, previous: 82, trend: 'up' },
+                    'q3': { value: 88, previous: 85, trend: 'up' },
+                    'q4': { value: 89, previous: 88, trend: 'up' }
+                }
+            },
+            'stan_csat': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'monthly',
+                type: 'primary',
+                name: 'CSAT (Customer Support)',
+                goal: 78,
+                unit: '',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 76, previous: 74, trend: 'up' },
+                    'q1': { value: 73, previous: 71, trend: 'up' },
+                    'q2': { value: 75, previous: 73, trend: 'up' },
+                    'q3': { value: 77, previous: 75, trend: 'up' },
+                    'q4': { value: 78, previous: 77, trend: 'up' }
+                }
+            },
+            'stan_in_stocks': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'monthly',
+                type: 'primary',
+                name: 'In Stocks',
+                goal: 95,
+                unit: '%',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 89, previous: 84, trend: 'up' },
+                    'q1': { value: 82, previous: 78, trend: 'up' },
+                    'q2': { value: 86, previous: 82, trend: 'up' },
+                    'q3': { value: 91, previous: 86, trend: 'up' },
+                    'q4': { value: 93, previous: 91, trend: 'up' }
+                }
+            },
+            'stan_us_revenue': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'US Revenue Target',
+                goal: 55.473,
+                unit: 'M',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 42.3, previous: 37.8, trend: 'up' },
+                    'q1': { value: 12.5, previous: 11.2, trend: 'up' },
+                    'q2': { value: 25.8, previous: 23.0, trend: 'up' },
+                    'q3': { value: 39.2, previous: 35.1, trend: 'up' },
+                    'q4': { value: 52.1, previous: 46.8, trend: 'up' }
+                }
+            },
+            'stan_new_cot_business': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'New Class of Trade Business Sold',
+                goal: 1.5,
+                unit: 'M',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 1.1, previous: 0.9, trend: 'up' },
+                    'q1': { value: 0.2, previous: 0.15, trend: 'up' },
+                    'q2': { value: 0.5, previous: 0.4, trend: 'up' },
+                    'q3': { value: 0.9, previous: 0.7, trend: 'up' },
+                    'q4': { value: 1.3, previous: 1.0, trend: 'up' }
+                }
+            },
+            'stan_intl_revenue': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'International Revenue Target',
+                goal: 19.947,
+                unit: 'M',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 15.2, previous: 13.2, trend: 'up' },
+                    'q1': { value: 4.5, previous: 3.9, trend: 'up' },
+                    'q2': { value: 9.2, previous: 8.0, trend: 'up' },
+                    'q3': { value: 14.1, previous: 12.2, trend: 'up' },
+                    'q4': { value: 18.5, previous: 16.0, trend: 'up' }
+                }
+            },
+            'stan_intl_vitality': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'International Vitality Index',
+                goal: 4,
+                unit: '%',
+                calculation: 'YOY Sales',
+                data: {
+                    'ytd': { value: 3.8, previous: 3.4, trend: 'up' },
+                    'q1': { value: 3.2, previous: 2.8, trend: 'up' },
+                    'q2': { value: 3.5, previous: 3.1, trend: 'up' },
+                    'q3': { value: 3.9, previous: 3.5, trend: 'up' },
+                    'q4': { value: 4.1, previous: 3.7, trend: 'up' }
+                }
+            },
+            'stan_intl_survey': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'International Survey Results',
+                goal: 4.72,
+                unit: '',
+                calculation: 'YTD Value',
+                data: {
+                    'ytd': { value: 4.67, previous: 4.58, trend: 'up' },
+                    'q1': { value: 4.60, previous: 4.52, trend: 'up' },
+                    'q2': { value: 4.64, previous: 4.56, trend: 'up' },
+                    'q3': { value: 4.68, previous: 4.60, trend: 'up' },
+                    'q4': { value: 4.70, previous: 4.62, trend: 'up' }
+                }
+            },
+            'stan_finished_goods': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'Increase Finished Goods Inventory',
+                goal: 60,
+                unit: '%',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 48, previous: 44, trend: 'up' },
+                    'q1': { value: 42, previous: 38, trend: 'up' },
+                    'q2': { value: 45, previous: 41, trend: 'up' },
+                    'q3': { value: 50, previous: 46, trend: 'up' },
+                    'q4': { value: 55, previous: 51, trend: 'up' }
+                }
+            },
+            'stan_freight_cost': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'Freight Container Cost',
+                goal: 2970,
+                unit: '',
+                calculation: 'MTD/YTD Dollar Value',
+                data: {
+                    'ytd': { value: 3280, previous: 3120, trend: 'down' },
+                    'q1': { value: 3400, previous: 3200, trend: 'down' },
+                    'q2': { value: 3350, previous: 3150, trend: 'down' },
+                    'q3': { value: 3250, previous: 3100, trend: 'down' },
+                    'q4': { value: 3100, previous: 3000, trend: 'down' }
+                }
+            },
+            'stan_omnichannel': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'Omnichannel Conversion Rate',
+                goal: 1,
+                unit: '%',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 0.84, previous: 0.78, trend: 'up' },
+                    'q1': { value: 0.72, previous: 0.68, trend: 'up' },
+                    'q2': { value: 0.78, previous: 0.74, trend: 'up' },
+                    'q3': { value: 0.88, previous: 0.82, trend: 'up' },
+                    'q4': { value: 0.95, previous: 0.89, trend: 'up' }
+                }
+            },
+            'stan_gmv': {
+                owner: 'Stan',
+                section: 'Sales, Operations & Customer Success',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'GMV (Gross Merchandise Value)',
+                goal: 20,
+                unit: '%',
+                calculation: 'YTD Value',
+                data: {
+                    'ytd': { value: 16, previous: 14, trend: 'up' },
+                    'q1': { value: 12, previous: 10, trend: 'up' },
+                    'q2': { value: 14, previous: 12, trend: 'up' },
+                    'q3': { value: 17, previous: 15, trend: 'up' },
+                    'q4': { value: 19, previous: 17, trend: 'up' }
+                }
+            },
+
+            // MICHELE's KPIs
+            'michele_cult_count': {
+                owner: 'Michele',
+                section: 'Marketing & Brand',
+                frequency: 'weekly',
+                type: 'secondary',
+                name: 'Cult Count',
+                goal: 1000000,
+                unit: '',
+                calculation: 'YTD Value',
+                data: {
+                    'ytd': { value: 850000, previous: 720000, trend: 'up' },
+                    'q1': { value: 650000, previous: 550000, trend: 'up' },
+                    'q2': { value: 750000, previous: 640000, trend: 'up' },
+                    'q3': { value: 880000, previous: 750000, trend: 'up' },
+                    'q4': { value: 950000, previous: 820000, trend: 'up' }
+                }
+            },
+            'michele_new_products': {
+                owner: 'Michele',
+                section: 'Marketing & Brand',
+                frequency: 'weekly',
+                type: 'secondary',
+                name: 'Impact of New Product Launches',
+                goal: null,
+                unit: 'M',
+                calculation: 'YTD Value',
+                data: {
+                    'ytd': { value: 2.8, previous: 2.2, trend: 'up' },
+                    'q1': { value: 0.5, previous: 0.4, trend: 'up' },
+                    'q2': { value: 1.2, previous: 0.9, trend: 'up' },
+                    'q3': { value: 2.1, previous: 1.6, trend: 'up' },
+                    'q4': { value: 3.2, previous: 2.5, trend: 'up' }
+                }
+            },
+
+            // MICHAEL's KPIs
+            'michael_late_payments': {
+                owner: 'Michael',
+                section: 'Finance & Operations',
+                frequency: 'weekly',
+                type: 'secondary',
+                name: 'Late or Incorrect Payments',
+                goal: 0,
+                unit: '%',
+                calculation: 'Avg Trailing 4 Weeks',
+                data: {
+                    'ytd': { value: 0.2, previous: 0.1, trend: 'down' },
+                    'q1': { value: 0.3, previous: 0.2, trend: 'down' },
+                    'q2': { value: 0.2, previous: 0.15, trend: 'down' },
+                    'q3': { value: 0.15, previous: 0.1, trend: 'down' },
+                    'q4': { value: 0.1, previous: 0.05, trend: 'down' }
+                }
+            },
+            'michael_close_days': {
+                owner: 'Michael',
+                section: 'Finance & Operations',
+                frequency: 'monthly',
+                type: 'secondary',
+                name: 'Days to Complete Close',
+                goal: 7,
+                unit: '',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 8, previous: 7, trend: 'down' },
+                    'q1': { value: 9, previous: 8, trend: 'down' },
+                    'q2': { value: 8, previous: 7.5, trend: 'down' },
+                    'q3': { value: 7.5, previous: 7, trend: 'down' },
+                    'q4': { value: 7, previous: 6.5, trend: 'down' }
+                }
+            },
+            'michael_forecast_days': {
+                owner: 'Michael',
+                section: 'Finance & Operations',
+                frequency: 'monthly',
+                type: 'secondary',
+                name: 'Days to Finalize Forecast',
+                goal: 2,
+                unit: '',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 2, previous: 2, trend: 'flat' },
+                    'q1': { value: 2.5, previous: 2.5, trend: 'flat' },
+                    'q2': { value: 2, previous: 2, trend: 'flat' },
+                    'q3': { value: 2, previous: 2, trend: 'flat' },
+                    'q4': { value: 1.5, previous: 1.5, trend: 'flat' }
+                }
+            },
+            'michael_days_payable': {
+                owner: 'Michael',
+                section: 'Finance & Operations',
+                frequency: 'monthly',
+                type: 'secondary',
+                name: 'Average Days Payable Outstanding',
+                goal: 30,
+                unit: '',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 32, previous: 30, trend: 'up' },
+                    'q1': { value: 28, previous: 26, trend: 'up' },
+                    'q2': { value: 31, previous: 29, trend: 'up' },
+                    'q3': { value: 33, previous: 31, trend: 'up' },
+                    'q4': { value: 34, previous: 32, trend: 'up' }
+                }
+            },
+            'michael_net_profit': {
+                owner: 'Michael',
+                section: 'Finance & Operations',
+                frequency: 'monthly',
+                type: 'primary',
+                name: 'Net Profit Margin',
+                goal: 6,
+                unit: '%',
+                calculation: 'MTD/YTD Value',
+                data: {
+                    'ytd': { value: 5.2, previous: 4.8, trend: 'up' },
+                    'q1': { value: 4.5, previous: 4.0, trend: 'up' },
+                    'q2': { value: 5.0, previous: 4.5, trend: 'up' },
+                    'q3': { value: 5.5, previous: 5.0, trend: 'up' },
+                    'q4': { value: 5.8, previous: 5.3, trend: 'up' }
+                }
+            },
+
+            // HAL's KPIs
+            'hal_time_to_fill': {
+                owner: 'Hal',
+                section: 'Human Resources & People',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Time to Fill Open Jobs',
+                goal: 100,
+                unit: ' Days',
+                calculation: 'Days to Fill Each Quarter',
+                data: {
+                    'ytd': { value: 85, previous: 90, trend: 'up' },
+                    'q1': { value: 95, previous: 100, trend: 'up' },
+                    'q2': { value: 88, previous: 93, trend: 'up' },
+                    'q3': { value: 82, previous: 87, trend: 'up' },
+                    'q4': { value: 78, previous: 83, trend: 'up' }
+                }
+            },
+            'hal_cost_per_employee': {
+                owner: 'Hal',
+                section: 'Human Resources & People',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Cost per Employee',
+                goal: null,
+                unit: '',
+                calculation: 'Budget ÷ # Employees',
+                data: {
+                    'ytd': { value: null, previous: null, trend: 'flat' },
+                    'q1': { value: null, previous: null, trend: 'flat' },
+                    'q2': { value: null, previous: null, trend: 'flat' },
+                    'q3': { value: null, previous: null, trend: 'flat' },
+                    'q4': { value: null, previous: null, trend: 'flat' }
+                }
+            },
+            'hal_engagement': {
+                owner: 'Hal',
+                section: 'Human Resources & People',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Employee Engagement Score',
+                goal: 80,
+                unit: '%',
+                calculation: 'Total Engagement Score',
+                data: {
+                    'ytd': { value: 72, previous: 67, trend: 'up' },
+                    'q1': { value: 65, previous: 62, trend: 'up' },
+                    'q2': { value: 70, previous: 66, trend: 'up' },
+                    'q3': { value: 75, previous: 71, trend: 'up' },
+                    'q4': { value: 78, previous: 74, trend: 'up' }
+                }
+            },
+            'hal_cost_per_hire': {
+                owner: 'Hal',
+                section: 'Human Resources & People',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Cost per Hire',
+                goal: null,
+                unit: '',
+                calculation: 'Staffing Fees ÷ # Hires',
+                data: {
+                    'ytd': { value: null, previous: null, trend: 'flat' },
+                    'q1': { value: null, previous: null, trend: 'flat' },
+                    'q2': { value: null, previous: null, trend: 'flat' },
+                    'q3': { value: null, previous: null, trend: 'flat' },
+                    'q4': { value: null, previous: null, trend: 'flat' }
+                }
+            },
+            'hal_leadership_confidence': {
+                owner: 'Hal',
+                section: 'Human Resources & People',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'Employee Confidence in Leadership',
+                goal: 80,
+                unit: '%',
+                calculation: 'Leadership Engagement Score',
+                data: {
+                    'ytd': { value: null, previous: null, trend: 'flat' },
+                    'q1': { value: null, previous: null, trend: 'flat' },
+                    'q2': { value: null, previous: null, trend: 'flat' },
+                    'q3': { value: null, previous: null, trend: 'flat' },
+                    'q4': { value: null, previous: null, trend: 'flat' }
+                }
+            },
+            'hal_promotable': {
+                owner: 'Hal',
+                section: 'Human Resources & People',
+                frequency: 'annual',
+                type: 'secondary',
+                name: 'Employee Promotable Index',
+                goal: null,
+                unit: '',
+                calculation: '% Deemed Promotable by ELT',
+                data: {
+                    'ytd': { value: null, previous: null, trend: 'flat' },
+                    'q1': { value: null, previous: null, trend: 'flat' },
+                    'q2': { value: null, previous: null, trend: 'flat' },
+                    'q3': { value: null, previous: null, trend: 'flat' },
+                    'q4': { value: null, previous: null, trend: 'flat' }
+                }
+            },
+
+            // DAVID's KPIs
+            'david_schedule': {
+                owner: 'David',
+                section: 'Product Development & Innovation',
+                frequency: 'weekly',
+                type: 'primary',
+                name: 'Product Development Schedule',
+                goal: 20,
+                unit: '%',
+                calculation: 'Avg Trailing 4 Weeks',
+                data: {
+                    'ytd': { value: 18, previous: 20, trend: 'up' },
+                    'q1': { value: 22, previous: 24, trend: 'up' },
+                    'q2': { value: 20, previous: 22, trend: 'up' },
+                    'q3': { value: 17, previous: 19, trend: 'up' },
+                    'q4': { value: 15, previous: 17, trend: 'up' }
+                }
+            },
+            'david_usability': {
+                owner: 'David',
+                section: 'Product Development & Innovation',
+                frequency: 'monthly',
+                type: 'secondary',
+                name: 'Service Calls About Usability',
+                goal: 5,
+                unit: '%',
+                calculation: 'Avg Trailing 4 Weeks',
+                data: {
+                    'ytd': { value: 3.2, previous: 4.0, trend: 'up' },
+                    'q1': { value: 4.5, previous: 5.0, trend: 'up' },
+                    'q2': { value: 3.8, previous: 4.3, trend: 'up' },
+                    'q3': { value: 3.0, previous: 3.5, trend: 'up' },
+                    'q4': { value: 2.5, previous: 3.0, trend: 'up' }
+                }
+            },
+            'david_safety': {
+                owner: 'David',
+                section: 'Product Development & Innovation',
+                frequency: 'monthly',
+                type: 'secondary',
+                name: 'Product Safety/Failures Reported',
+                goal: 0,
+                unit: '',
+                calculation: 'Avg Trailing 4 Weeks',
+                data: {
+                    'ytd': { value: 0, previous: 0, trend: 'flat' },
+                    'q1': { value: 0, previous: 0, trend: 'flat' },
+                    'q2': { value: 0, previous: 0, trend: 'flat' },
+                    'q3': { value: 0, previous: 0, trend: 'flat' },
+                    'q4': { value: 0, previous: 0, trend: 'flat' }
+                }
+            },
+            'david_revenue': {
+                owner: 'David',
+                section: 'Product Development & Innovation',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Product Portfolio Revenue Over Time',
+                goal: 3,
+                unit: 'M',
+                calculation: 'Total Trailing 13 Weeks',
+                data: {
+                    'ytd': { value: 2.5, previous: 2.1, trend: 'up' },
+                    'q1': { value: 2.0, previous: 1.7, trend: 'up' },
+                    'q2': { value: 2.3, previous: 1.9, trend: 'up' },
+                    'q3': { value: 2.7, previous: 2.3, trend: 'up' },
+                    'q4': { value: 2.9, previous: 2.5, trend: 'up' }
+                }
+            },
+            'david_profit': {
+                owner: 'David',
+                section: 'Product Development & Innovation',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Product Portfolio Profit Over Time',
+                goal: 30,
+                unit: '%',
+                calculation: 'Total Trailing 13 Weeks',
+                data: {
+                    'ytd': { value: 28, previous: 25, trend: 'up' },
+                    'q1': { value: 24, previous: 22, trend: 'up' },
+                    'q2': { value: 26, previous: 24, trend: 'up' },
+                    'q3': { value: 29, previous: 27, trend: 'up' },
+                    'q4': { value: 31, previous: 29, trend: 'up' }
+                }
+            },
+            'david_nps': {
+                owner: 'David',
+                section: 'Product Development & Innovation',
+                frequency: 'bi-annual',
+                type: 'secondary',
+                name: 'Product NPS',
+                goal: 80,
+                unit: '%',
+                calculation: 'Total Trailing 13 Weeks',
+                data: {
+                    'ytd': { value: 78, previous: 74, trend: 'up' },
+                    'q1': { value: 75, previous: 72, trend: 'up' },
+                    'q2': { value: 77, previous: 74, trend: 'up' },
+                    'q3': { value: 79, previous: 76, trend: 'up' },
+                    'q4': { value: 80, previous: 77, trend: 'up' }
+                }
+            },
+
+            // TORI's KPIs
+            'tori_satisfaction': {
+                owner: 'Tori',
+                section: 'Communications & Legal',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Internal Client Satisfaction Score',
+                goal: 4,
+                unit: '',
+                calculation: 'Total Trailing 13 Weeks',
+                data: {
+                    'ytd': { value: 3.8, previous: 3.6, trend: 'up' },
+                    'q1': { value: 3.5, previous: 3.3, trend: 'up' },
+                    'q2': { value: 3.7, previous: 3.5, trend: 'up' },
+                    'q3': { value: 3.9, previous: 3.7, trend: 'up' },
+                    'q4': { value: 4.0, previous: 3.8, trend: 'up' }
+                }
+            },
+            'tori_turnaround': {
+                owner: 'Tori',
+                section: 'Communications & Legal',
+                frequency: 'quarterly',
+                type: 'secondary',
+                name: 'Average Legal Request Turnaround Time',
+                goal: 3,
+                unit: ' Days',
+                calculation: 'Total Trailing 13 Weeks',
+                data: {
+                    'ytd': { value: 2.8, previous: 3.0, trend: 'up' },
+                    'q1': { value: 3.2, previous: 3.4, trend: 'up' },
+                    'q2': { value: 3.0, previous: 3.2, trend: 'up' },
+                    'q3': { value: 2.7, previous: 2.9, trend: 'up' },
+                    'q4': { value: 2.5, previous: 2.7, trend: 'up' }
+                }
+            }
+        };
+
+        // Date range functionality
+        const dateButtons = document.querySelectorAll('.date-btn');
+        const customDateSelector = document.getElementById('customDateSelector');
+        const currentPeriodDisplay = document.getElementById('currentPeriodDisplay');
+        let currentDateRange = 'ytd';
+
+        const dateRanges = {
+            'ytd': {
+                label: 'Year to Date',
+                dates: 'Jan 1 - Oct 26, 2025'
+            },
+            'q1': {
+                label: 'Q1 2025',
+                dates: 'Jan 1 - Mar 31, 2025'
+            },
+            'q2': {
+                label: 'Q2 2025',
+                dates: 'Apr 1 - Jun 30, 2025'
+            },
+            'q3': {
+                label: 'Q3 2025',
+                dates: 'Jul 1 - Sep 30, 2025'
+            },
+            'q4': {
+                label: 'Q4 2025',
+                dates: 'Oct 1 - Dec 31, 2025'
+            }
+        };
+
+        dateButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const range = this.getAttribute('data-range');
+                
+                // Remove active class from all buttons
+                dateButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                if (range === 'custom') {
+                    customDateSelector.classList.add('active');
+                } else {
+                    customDateSelector.classList.remove('active');
+                    currentDateRange = range;
+                    updatePeriodDisplay(dateRanges[range].label, dateRanges[range].dates);
+                    updateAllKPIs();
+                }
+            });
+        });
+
+        function applyCustomDate() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                
+                const startFormatted = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const endFormatted = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                
+                // Determine which quarter range this falls into
+                const startMonth = start.getMonth();
+                if (startMonth >= 0 && startMonth <= 2) {
+                    currentDateRange = 'q1';
+                } else if (startMonth >= 3 && startMonth <= 5) {
+                    currentDateRange = 'q2';
+                } else if (startMonth >= 6 && startMonth <= 8) {
+                    currentDateRange = 'q3';
+                } else {
+                    currentDateRange = 'q4';
+                }
+                
+                updatePeriodDisplay('Custom Range', `${startFormatted} - ${endFormatted}`);
+                updateAllKPIs();
+            }
+        }
+
+        function updatePeriodDisplay(label, dates) {
+            currentPeriodDisplay.textContent = `Viewing: ${label} (${dates})`;
+        }
+
+        function updateAllKPIs() {
+            renderKPISections();
+            updatePerformanceOverview();
+        }
+
+        function updatePerformanceOverview() {
+            // Calculate performance metrics based on current date range
+            let primaryOnTrack = 0;
+            let totalPrimary = 0;
+            let totalRevenue = 0;
+            
+            Object.keys(kpiData).forEach(kpiId => {
+                const kpi = kpiData[kpiId];
+                const data = kpi.data[currentDateRange];
+                
+                if (kpi.type === 'primary' && data.value !== null) {
+                    totalPrimary++;
+                    if (kpi.goal) {
+                        const progress = (data.value / kpi.goal) * 100;
+                        if (progress >= 85) primaryOnTrack++;
+                    }
+                }
+                
+                // Sum up US and International revenue
+                if (kpiId === 'stan_us_revenue' || kpiId === 'stan_intl_revenue') {
+                    if (data.value !== null) {
+                        totalRevenue += data.value;
+                    }
+                }
+            });
+            
+            const primaryPercentage = totalPrimary > 0 ? Math.round((primaryOnTrack / totalPrimary) * 100) : 0;
+            const revenueTarget = 75.42;
+            const revenuePercentage = Math.round((totalRevenue / revenueTarget) * 100);
+            
+            // Update performance overview
+            document.getElementById('primaryKpisMetric').textContent = `${primaryOnTrack}/${totalPrimary}`;
+            document.getElementById('primaryKpisDescription').textContent = 
+                `${primaryPercentage}% of primary KPIs meeting or exceeding targets`;
+            
+            document.getElementById('revenueMetric').textContent = `$${totalRevenue.toFixed(1)}M`;
+            document.getElementById('revenueDescription').textContent = 
+                `${revenuePercentage}% of $${revenueTarget}M annual target`;
+            
+            // Update subtitle
+            document.getElementById('overviewSubtitle').textContent = 
+                `${dateRanges[currentDateRange]?.label || 'Custom Range'} Performance Against Strategic Goals`;
+        }
+
+        function renderKPISections() {
+            const container = document.getElementById('kpiSections');
+            const owners = {
+                'Stan': { title: 'Sales, Operations & Customer Success', kpis: {} },
+                'Michele': { title: 'Marketing & Brand', kpis: {} },
+                'Michael': { title: 'Finance & Operations', kpis: {} },
+                'Hal': { title: 'Human Resources & People', kpis: {} },
+                'David': { title: 'Product Development & Innovation', kpis: {} },
+                'Tori': { title: 'Communications & Legal', kpis: {} }
+            };
+            
+            // Organize KPIs by owner and frequency
+            Object.keys(kpiData).forEach(kpiId => {
+                const kpi = kpiData[kpiId];
+                if (!owners[kpi.owner].kpis[kpi.frequency]) {
+                    owners[kpi.owner].kpis[kpi.frequency] = [];
+                }
+                owners[kpi.owner].kpis[kpi.frequency].push({ id: kpiId, ...kpi });
+            });
+            
+            // Render sections
+            let html = '';
+            Object.keys(owners).forEach(owner => {
+                const section = owners[owner];
+                html += `
+                    <div class="section" data-owner="${owner}">
+                        <div class="section-header">
+                            <div class="owner-badge">${owner.toUpperCase()}</div>
+                            <div class="section-title">${section.title}</div>
+                        </div>
+                `;
+                
+                // Render frequency sections
+                const frequencies = ['weekly', 'monthly', 'quarterly', 'annual', 'bi-annual'];
+                frequencies.forEach(freq => {
+                    if (section.kpis[freq] && section.kpis[freq].length > 0) {
+                        html += `
+                            <div class="frequency-section" data-frequency="${freq}">
+                                <div class="frequency-divider">
+                                    <div class="frequency-divider-text">${freq.charAt(0).toUpperCase() + freq.slice(1).replace('-', ' ')} KPIs</div>
+                                    <div class="frequency-divider-line"></div>
+                                </div>
+                                <div class="kpi-grid">
+                        `;
+                        
+                        section.kpis[freq].forEach(kpi => {
+                            html += renderKPICard(kpi);
+                        });
+                        
+                        html += `
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function renderKPICard(kpi) {
+            const data = kpi.data[currentDateRange];
+            const hasGoal = kpi.goal !== null;
+            const progress = hasGoal && data.value !== null ? Math.min((data.value / kpi.goal) * 100, 100) : 0;
+            
+            let progressRange = '0-50';
+            if (progress >= 95) progressRange = '95-100';
+            else if (progress >= 85) progressRange = '85-95';
+            else if (progress >= 70) progressRange = '70-85';
+            else if (progress >= 50) progressRange = '50-70';
+            
+            const trendIcon = getTrendIcon(data.trend);
+            const trendText = getTrendText(data.value, data.previous, kpi.unit);
+            const trendClass = data.trend;
+            
+            const displayValue = data.value !== null ? 
+                (kpi.unit === 'M' ? `$${data.value.toFixed(1)}` : 
+                 kpi.unit === '%' ? data.value.toFixed(kpi.name.includes('Vitality') ? 1 : 0) :
+                 typeof data.value === 'number' && data.value % 1 !== 0 ? data.value.toFixed(1) :
+                 data.value) : 'TBD';
+            
+            return `
+                <div class="kpi-card ${kpi.type}" data-frequency="${kpi.frequency}" data-kpi-type="${kpi.type}" data-goal="${hasGoal ? 'yes' : 'no'}">
+                    <div class="kpi-badges-row">
+                        <div class="kpi-type-badge ${kpi.type}">${kpi.type === 'primary' ? 'Primary' : 'Secondary'}</div>
+                        <div class="frequency-badge ${kpi.frequency}">${kpi.frequency.charAt(0).toUpperCase() + kpi.frequency.slice(1).replace('-', ' ')}</div>
+                    </div>
+                    <div class="kpi-name">${kpi.name}</div>
+                    <div class="kpi-metric">
+                        <span class="current-value">${displayValue}${data.value !== null ? `<span class="metric-unit">${kpi.unit}</span>` : ''}</span>
+                        ${hasGoal ? `
+                            <span class="goal-separator">/</span>
+                            <span class="goal-value">Goal: ${kpi.goal < 1 && kpi.unit !== 'M' ? '≤' : '≥'} ${kpi.goal}${kpi.unit}</span>
+                        ` : ''}
+                    </div>
+                    ${data.value !== null ? `
+                        <div class="trend-indicator">
+                            ${trendIcon}
+                            <span class="trend-text ${trendClass}">${trendText}</span>
+                            <span class="trend-comparison">vs. ${getPreviousPeriodLabel()} (${formatPreviousValue(data.previous, kpi.unit)})</span>
+                        </div>
+                    ` : `
+                        <div class="trend-indicator">
+                            <svg class="trend-icon" viewBox="0 0 60 24">
+                                <polyline points="2,12 10,12 20,12 30,12 40,12 50,12 58,12" 
+                                    fill="none" stroke="#6c757d" stroke-width="2" stroke-dasharray="2,2"/>
+                            </svg>
+                            <span class="trend-text flat">N/A</span>
+                            <span class="trend-comparison">${getBaselineText(kpi)}</span>
+                        </div>
+                    `}
+                    ${hasGoal && data.value !== null ? `
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.round(progress)}%;" data-progress="${progressRange}"></div>
+                        </div>
+                    ` : ''}
+                    <div class="kpi-details">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Calculation</span>
+                            <span class="kpi-value">${kpi.calculation}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTrendIcon(trend) {
+            if (trend === 'up') {
+                return `<svg class="trend-icon" viewBox="0 0 60 24">
+                    <polyline points="2,15 10,14 20,12 30,10 40,8 50,6 58,5" 
+                        fill="none" stroke="#28a745" stroke-width="2"/>
+                </svg>`;
+            } else if (trend === 'down') {
+                return `<svg class="trend-icon" viewBox="0 0 60 24">
+                    <polyline points="2,10 10,11 20,12 30,13 40,14 50,15 58,16" 
+                        fill="none" stroke="#dc3545" stroke-width="2"/>
+                </svg>`;
+            } else {
+                return `<svg class="trend-icon" viewBox="0 0 60 24">
+                    <polyline points="2,12 10,12 20,12 30,12 40,12 50,12 58,12" 
+                        fill="none" stroke="#6c757d" stroke-width="2"/>
+                </svg>`;
+            }
+        }
+
+        function getTrendText(current, previous, unit) {
+            if (current === null || previous === null) return '→ 0%';
+            
+            const change = current - previous;
+            const percentChange = previous !== 0 ? Math.abs((change / previous) * 100) : 0;
+            const symbol = change > 0 ? '↑' : change < 0 ? '↓' : '→';
+            
+            return `${symbol} ${Math.round(percentChange)}%`;
+        }
+
+        function formatPreviousValue(value, unit) {
+            if (value === null) return 'N/A';
+            if (unit === 'M') return `$${value.toFixed(1)}M`;
+            if (unit === '%') return `${value.toFixed(value % 1 === 0 ? 0 : 1)}%`;
+            if (typeof value === 'number' && value % 1 !== 0) return value.toFixed(1);
+            return value;
+        }
+
+        function getPreviousPeriodLabel() {
+            if (currentDateRange === 'ytd') return 'last period';
+            if (currentDateRange === 'q1') return 'prev Q1';
+            if (currentDateRange === 'q2') return 'Q1 2025';
+            if (currentDateRange === 'q3') return 'Q2 2025';
+            if (currentDateRange === 'q4') return 'Q3 2025';
+            return 'last period';
+        }
+
+        function getBaselineText(kpi) {
+            if (kpi.name.includes('Cost per Employee') || kpi.name.includes('Cost per Hire')) {
+                return 'Baseline TBA';
+            }
+            if (kpi.name.includes('Leadership') || kpi.name.includes('Promotable')) {
+                return 'Awaiting assessment';
+            }
+            return 'Baseline TBA';
+        }
+
+        // Filter functionality
+        const ownerFilter = document.getElementById('ownerFilter');
+        const frequencyFilter = document.getElementById('frequencyFilter');
+        const kpiTypeFilter = document.getElementById('kpiTypeFilter');
+
+        function applyFilters() {
+            const selectedOwner = ownerFilter.value;
+            const selectedFrequency = frequencyFilter.value;
+            const selectedKpiType = kpiTypeFilter.value;
+
+            // Filter sections by owner
+            const sections = document.querySelectorAll('.section[data-owner]');
+            sections.forEach(section => {
+                const sectionOwner = section.getAttribute('data-owner');
+                let showSection = (selectedOwner === 'all' || sectionOwner === selectedOwner);
+                
+                if (showSection) {
+                    // Filter frequency sections within visible owner sections
+                    const frequencySections = section.querySelectorAll('.frequency-section');
+                    let hasVisibleFreqSection = false;
+                    
+                    frequencySections.forEach(freqSection => {
+                        const freqType = freqSection.getAttribute('data-frequency');
+                        let showFreqSection = (selectedFrequency === 'all' || freqType === selectedFrequency);
+                        
+                        if (showFreqSection) {
+                            // Filter KPI cards by type
+                            const kpiCards = freqSection.querySelectorAll('.kpi-card');
+                            let hasVisibleCard = false;
+                            
+                            kpiCards.forEach(card => {
+                                const cardKpiType = card.getAttribute('data-kpi-type');
+                                if (selectedKpiType === 'all' || cardKpiType === selectedKpiType) {
+                                    card.style.display = 'block';
+                                    hasVisibleCard = true;
+                                } else {
+                                    card.style.display = 'none';
+                                }
+                            });
+                            
+                            // Show frequency section only if it has visible cards
+                            if (hasVisibleCard) {
+                                freqSection.style.display = 'block';
+                                hasVisibleFreqSection = true;
+                            } else {
+                                freqSection.style.display = 'none';
+                            }
+                        } else {
+                            freqSection.style.display = 'none';
+                        }
+                    });
+                    
+                    // Show section only if it has visible frequency sections
+                    section.style.display = hasVisibleFreqSection ? 'block' : 'none';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        ownerFilter.addEventListener('change', applyFilters);
+        frequencyFilter.addEventListener('change', applyFilters);
+        kpiTypeFilter.addEventListener('change', applyFilters);
+
+        // Initial render
+        renderKPISections();
+        updatePerformanceOverview();
+    </script>
+
+
+</body></html>
